@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Trading Voice Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --card-bg: #151a24;
+            --accent-color: #00ffcc;
+            --accent-glow: rgba(0, 255, 204, 0.4);
+            --text-color: #ffffff;
+            --text-muted: #8a99ad;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Background grid effect for trading vibe */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(rgba(0, 255, 204, 0.03) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0, 255, 204, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+            z-index: -1;
+        }
+
+        .container {
+            text-align: center;
+            background: var(--card-bg);
+            padding: 3rem 2rem;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 
+                        0 0 2px rgba(0, 255, 204, 0.2);
+            width: 90%;
+            max-width: 450px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Voice Button & Animation Styles */
+        .voice-btn-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 2.5rem;
+        }
+
+        .voice-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            outline: none;
+            position: relative;
+            z-index: 2;
+            transition: transform 0.3s ease;
+        }
+
+        .voice-btn:active {
+            transform: scale(0.95);
+        }
+
+        .mic-icon {
+            width: 90px;
+            height: 90px;
+            background: linear-gradient(135deg, #00ffcc, #0099ff);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 20px var(--accent-glow);
+            transition: all 0.3s ease;
+        }
+
+        .mic-icon svg {
+            width: 35px;
+            height: 35px;
+            fill: #0b0e14;
+        }
+
+        /* Ripple effect when active */
+        .ripple {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90px;
+            height: 90px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            opacity: 0;
+            z-index: 1;
+        }
+
+        /* Class to trigger when listening */
+        .listening .ripple {
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+        
+        .listening .mic-icon {
+            background: #ff3b30; /* Turns red when listening */
+            box-shadow: 0 0 25px rgba(255, 59, 48, 0.5);
+        }
+
+        .listening .mic-icon svg {
+            fill: #fff;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0.4;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1.6);
+                opacity: 0;
+            }
+        }
+
+        .status-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            margin-bottom: 2rem;
+            letter-spacing: 1px;
+            min-height: 24px;
+        }
+
+        /* Text Display Box */
+        .conversation-box {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 1rem;
+            max-height: 150px;
+            overflow-y: auto;
+            font-size: 0.95rem;
+            text-align: left;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .user-text {
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .ai-text {
+            color: #ffffff;
+            border-left: 2px solid var(--accent-color);
+            padding-left: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="assistantContainer">
+        <h1>TRADING AI</h1>
+        <div class="subtitle">আপনার ভয়েস ট্রেডিং অ্যাসিস্ট্যান্ট</div>
+
+        <div class="voice-btn-container" id="btnWrapper">
+            <div class="ripple"></div>
+            <button class="voice-btn" id="startBtn">
+                <div class="mic-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12,14A3,3 0 0,0 15,11V5A3,3 0 0,0 12,2A3,3 0 0,0 9,5V11A3,3 0 0,0 12,14M17.3,11C17.3,14 14.76,16.1 12,16.1C9.24,16.1 6.7,14 6.7,11H5C5,14.41 7.72,17.23 11,17.72V21H13V17.72C16.28,17.23 19,14.41 19,11H17.3Z" />
+                    </svg>
+                </div>
+            </button>
+        </div>
+
+        <div class="status-text" id="statusLabel">Start Voice Trading</div>
+
+        <div class="conversation-box">
+            <div class="user-text" id="userSpeech">আপনি যা বলবেন তা এখানে দেখাবে...</div>
+            <div class="ai-text" id="aiResponse">এআই-এর উত্তর এখানে দেখা যাবে এবং শোনা যাবে।</div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { GoogleGenAI } from "https://esm.run/@google/genai";
+
+        // ==========================================
+        // ⚠️ আপনার Gemini API Key এখানে বসান ⚠️
+        // ==========================================
+        const GEMINI_API_KEY = "AIzaSyBdirG-aqkPztaUvj62pox3WQ-0RlEH3u8"; 
+
+        // Initialize Gemini Client
+        const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+
+        // DOM Elements
+        const startBtn = document.getElementById('startBtn');
+        const btnWrapper = document.getElementById('btnWrapper');
+        const statusLabel = document.getElementById('statusLabel');
+        const userSpeechDisplay = document.getElementById('userSpeech');
+        const aiResponseDisplay = document.getElementById('aiResponse');
+
+        // Speech Recognition Setup (Web Speech API)
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition;
+        let isListening = false;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.lang = 'bn-BD'; // বাংলা ভাষা সেট করা হয়েছে
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = () => {
+                isListening = true;
+                btnWrapper.classList.add('listening');
+                statusLabel.innerText = "Listening...";
+                statusLabel.style.color = "#ff3b30";
+            };
+
+            recognition.onresult = async (event) => {
+                const speechResult = event.results[0][0].transcript;
+                userSpeechDisplay.innerText = "আপনি বলেছেন: " + speechResult;
+                
+                // জেমিনি এআই থেকে রেসপন্স নিয়ে আসা
+                await askGemini(speechResult);
+            };
+
+            recognition.onerror = (event) => {
+                console.error("Speech recognition error", event.error);
+                resetButton();
+                statusLabel.innerText = "Error! Try Again.";
+            };
+
+            recognition.onend = () => {
+                resetButton();
+            };
+        } else {
+            statusLabel.innerText = "Speech API Not Supported";
+            startBtn.disabled = true;
+        }
+
+        // Toggle Listening State
+        startBtn.addEventListener('click', () => {
+            if (isListening) {
+                recognition.stop();
+            } else {
+                // কোনো পুরোনো স্পিচ ভয়েস চললে তা বন্ধ করা
+                window.speechSynthesis.cancel(); 
+                recognition.start();
+            }
+        });
+
+        function resetButton() {
+            isListening = false;
+            btnWrapper.classList.remove('listening');
+            statusLabel.innerText = "Start Voice Trading";
+            statusLabel.style.color = "#00ffcc";
+        }
+
+        // Gemini API Call Function
+        async function askGemini(inputText) {
+            statusLabel.innerText = "Thinking...";
+            statusLabel.style.color = "#ecf0f1";
+            aiResponseDisplay.innerText = "এআই ভাবছে...";
+
+            try {
+                // জেমিনিকে ইন্সট্রাকশন দেওয়া হচ্ছে সে যেন শুধু ক্রিপ্টো/স্টক ট্রেডিং এক্সপার্ট হিসেবে বাংলায় ছোট করে কথা বলে
+                const response = await ai.models.generateContent({
+                    model: 'gemini-2.5-flash',
+                    contents: inputText,
+                    config: {
+                        systemInstruction: "You are an expert crypto and stock trading assistant. Respond strictly in Bengali language. Keep your answers very short, concise, and friendly (within 1-2 sentences) so it's easy to listen to as voice output."
+                    }
+                });
+
+                const replyText = response.text;
+                aiResponseDisplay.innerText = replyText;
+                
+                // এআই-এর উত্তরটি স্পিকারের মাধ্যমে শোনানো (Text to Speech)
+                speakOut(replyText);
+
+            } catch (error) {
+                console.error("Gemini API Error:", error);
+                aiResponseDisplay.innerText = "দুঃখিত, জেমিনি এপিআই সংযোগে সমস্যা হয়েছে। চাবিকাঠি (API Key) সঠিক আছে কিনা চেক করুন।";
+                statusLabel.innerText = "Start Voice Trading";
+            }
+        }
+
+        // Text to Speech (বাংলায় কথা বলানো)
+        function speakOut(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'bn-BD'; // বাংলা ভয়েস আউটপুট
+                
+                utterance.onstart = () => {
+                    statusLabel.innerText = "Speaking...";
+                    statusLabel.style.color = "#0099ff";
+                };
+
+                utterance.onend = () => {
+                    resetButton();
+                };
+
+                window.speechSynthesis.speak(utterance);
+            } else {
+                resetButton();
+            }
+        }
+    </script>
+</body>
+</html>
